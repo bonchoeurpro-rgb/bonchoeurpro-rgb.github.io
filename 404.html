@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Bonchoeur</title>
+    <link rel="icon" href="/favicon.ico" />
+    <!--
+  Page de secours du pont GitHub Pages (décision du 8 décembre 2026, docs/DECISIONS.md).
+  GitHub Pages la sert pour toute adresse absente. Les fiches qui ne sont pas publiées en pages
+  fixes (lieux, paroisses, diocèses hors plan du site) sont affichées ici en version simplifiée,
+  lues directement dans Supabase avec la clé publique (lecture publique limitée par RLS).
+  Rien n'est inventé : seuls les champs présents en base sont affichés.
+-->
+    <style>
+      :root {
+        --bleu: #002e46;
+        --creme: #f7f5f0;
+        --or: #8a6a1e;
+        --texte: #0c2230;
+        --gris: #5b6b75;
+        --bord: #e4ded2;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: var(--creme);
+        color: var(--texte);
+        line-height: 1.6;
+      }
+      a {
+        color: var(--bleu);
+      }
+      .bandeau {
+        background: var(--bleu);
+        color: var(--creme);
+        text-align: center;
+        padding: 10px 16px;
+        font-size: 0.88rem;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        max-width: 64rem;
+        margin: 0 auto;
+        padding: 18px 16px;
+      }
+      .marque {
+        font-family: Georgia, serif;
+        font-size: 1.6rem;
+        text-decoration: none;
+        color: var(--bleu);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .marque span {
+        color: var(--or);
+      }
+      nav a {
+        margin-left: 16px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      main {
+        max-width: 48rem;
+        margin: 0 auto;
+        padding: 24px 16px 64px;
+      }
+      h1 {
+        font-family: Georgia, serif;
+        font-weight: 500;
+        font-size: 2.2rem;
+        line-height: 1.15;
+        margin: 0.2em 0 0.4em;
+      }
+      .type {
+        color: var(--or);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        font-size: 0.78rem;
+      }
+      .carte {
+        background: #fff;
+        border: 1px solid var(--bord);
+        border-radius: 18px;
+        padding: 20px 22px;
+        margin: 18px 0;
+      }
+      .carte dt {
+        color: var(--gris);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-top: 10px;
+      }
+      .carte dd {
+        margin: 2px 0 0;
+      }
+      .note {
+        color: var(--gris);
+        font-size: 0.9rem;
+      }
+      .bouton {
+        display: inline-block;
+        background: var(--bleu);
+        color: var(--creme);
+        border-radius: 999px;
+        padding: 10px 20px;
+        text-decoration: none;
+        font-weight: 600;
+        margin: 6px 8px 0 0;
+      }
+      footer {
+        border-top: 1px solid var(--bord);
+        text-align: center;
+        padding: 24px 16px;
+        font-size: 0.85rem;
+        color: var(--gris);
+      }
+      footer a {
+        margin: 0 8px;
+        color: var(--gris);
+      }
+      @media (max-width: 600px) {
+        nav {
+          display: none;
+        }
+        h1 {
+          font-size: 1.8rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bandeau">
+      Bonchoeur est en <strong>mode consultation</strong> pendant un changement d'hébergement : la
+      connexion, les espaces paroisse, les formulaires et la recherche autour de vous reviennent
+      dans quelques jours.
+    </div>
+    <header>
+      <a class="marque" href="/"
+        ><img src="/logo-coeur.png" alt="" width="34" height="34" />Bonchoeur<span>.</span></a
+      >
+      <nav>
+        <a href="/annuaire">Annuaire</a><a href="/dioceses">Diocèses</a><a href="/blog">Journal</a
+        ><a href="/paroisses">Paroisses</a>
+      </nav>
+    </header>
+    <main id="contenu">
+      <p class="note">Chargement…</p>
+    </main>
+    <footer>
+      <a href="/a-propos">Qui sommes-nous</a><a href="/methode">Méthode et sources</a
+      ><a href="/contact">Contact</a><a href="/mentions-legales">Mentions légales</a
+      ><a href="/confidentialite">Confidentialité</a>
+    </footer>
+    <script>
+      (function () {
+        var SB = "https://ysqrazixkwwskrqgqxcp.supabase.co",
+          CLE = "sb_publishable_Ay8YtmtHieGW0iGUQII_Yw_TJQEkLz9";
+        var main = document.getElementById("contenu");
+        var TYPES = {
+          eglise: "Église",
+          chapelle: "Chapelle",
+          cathedrale: "Cathédrale",
+          basilique: "Basilique",
+          sanctuaire: "Sanctuaire",
+          abbaye: "Abbaye",
+          monastere: "Monastère",
+          collegiale: "Collégiale",
+          oratoire: "Oratoire",
+          paroisse: "Paroisse",
+          diocese: "Diocèse",
+          ensemble_paroissial: "Ensemble paroissial",
+          communaute: "Communauté",
+        };
+        function esc(t) {
+          return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+        function introuvable() {
+          document.title = "Page introuvable · Bonchoeur";
+          main.innerHTML =
+            '<p class="type">Erreur 404</p><h1>Cette page est introuvable.</h1>' +
+            "<p>Elle a peut-être changé d'adresse, ou n'est pas disponible pendant le changement d'hébergement.</p>" +
+            '<a class="bouton" href="/">Retour à l\'accueil</a><a class="bouton" href="/annuaire">L\'annuaire des églises</a>';
+        }
+        function lire(table, slug, colonnes) {
+          var url =
+            SB +
+            "/rest/v1/" +
+            table +
+            "?select=" +
+            encodeURIComponent(colonnes) +
+            "&slug=eq." +
+            encodeURIComponent(slug) +
+            "&limit=1";
+          return fetch(url, { headers: { apikey: CLE, Authorization: "Bearer " + CLE } })
+            .then(function (r) {
+              if (!r.ok) throw new Error(r.status);
+              return r.json();
+            })
+            .then(function (l) {
+              return l[0] || null;
+            });
+        }
+        function ligne(titre, valeur) {
+          return valeur ? "<dt>" + esc(titre) + "</dt><dd>" + valeur + "</dd>" : "";
+        }
+        function lienVille(c) {
+          return c && c.slug_url
+            ? '<a href="/ville/' + esc(c.slug_url) + '">' + esc(c.nom) + "</a>"
+            : c
+              ? esc(c.nom)
+              : "";
+        }
+        function carteGeo(lat, lon) {
+          return lat != null && lon != null
+            ? '<a href="https://www.openstreetmap.org/?mlat=' +
+                lat +
+                "&mlon=" +
+                lon +
+                "#map=17/" +
+                lat +
+                "/" +
+                lon +
+                '" rel="nofollow noopener" target="_blank">Voir sur la carte</a>'
+            : "";
+        }
+
+        var m = location.pathname.replace(/\/$/, "").match(/^\/(lieu|paroisse|diocese)\/([^\/]+)$/);
+        if (!m || SB.indexOf("__") === 0) return introuvable();
+        var slug = decodeURIComponent(m[2]);
+
+        if (m[1] === "lieu") {
+          lire(
+            "lieux",
+            slug,
+            "nom,type_code,adresse,code_postal,latitude,longitude,description,acces,accessibilite,communes(nom,slug_url)",
+          )
+            .then(function (l) {
+              if (!l) return introuvable();
+              document.title = l.nom + " · Bonchoeur";
+              var adresse = [
+                l.adresse,
+                [l.code_postal, l.communes && l.communes.nom].filter(Boolean).join(" "),
+              ]
+                .filter(Boolean)
+                .map(esc)
+                .join("<br>");
+              main.innerHTML =
+                '<p class="type">' +
+                esc(TYPES[l.type_code] || "Lieu de culte") +
+                "</p><h1>" +
+                esc(l.nom) +
+                "</h1>" +
+                '<div class="carte"><dl>' +
+                ligne("Adresse", adresse) +
+                ligne("Commune", lienVille(l.communes)) +
+                ligne("Plan", carteGeo(l.latitude, l.longitude)) +
+                ligne("Accès", esc(l.acces)) +
+                ligne("Accessibilité", esc(l.accessibilite)) +
+                "</dl></div>" +
+                (l.description ? "<p>" + esc(l.description) + "</p>" : "") +
+                '<p class="note">Fiche simplifiée pendant le changement d\'hébergement. Les horaires de messe et la fiche complète reviennent dans quelques jours ; en attendant, renseignez-vous auprès de la paroisse.</p>' +
+                (l.communes && l.communes.slug_url
+                  ? '<a class="bouton" href="/ville/' +
+                    esc(l.communes.slug_url) +
+                    '">Les églises de ' +
+                    esc(l.communes.nom) +
+                    "</a>"
+                  : "");
+            })
+            .catch(introuvable);
+        } else {
+          lire(
+            "organisations",
+            slug,
+            "nom,type,adresse,code_postal,telephone,site_web,statut_revendication,description,communes(nom,slug_url)",
+          )
+            .then(function (o) {
+              if (!o) return introuvable();
+              document.title = o.nom + " · Bonchoeur";
+              var adresse = [
+                o.adresse,
+                [o.code_postal, o.communes && o.communes.nom].filter(Boolean).join(" "),
+              ]
+                .filter(Boolean)
+                .map(esc)
+                .join("<br>");
+              var site = /^https?:\/\//.test(o.site_web || "")
+                ? '<a href="' +
+                  esc(o.site_web) +
+                  '" rel="nofollow noopener" target="_blank">' +
+                  esc(o.site_web.replace(/^https?:\/\//, "")) +
+                  "</a>"
+                : "";
+              main.innerHTML =
+                '<p class="type">' +
+                esc(TYPES[o.type] || "Organisation") +
+                "</p><h1>" +
+                esc(o.nom) +
+                "</h1>" +
+                '<div class="carte"><dl>' +
+                ligne("Adresse", adresse) +
+                ligne("Commune", lienVille(o.communes)) +
+                ligne(
+                  "Téléphone",
+                  o.telephone
+                    ? '<a href="tel:' +
+                        esc(o.telephone.replace(/\s/g, "")) +
+                        '">' +
+                        esc(o.telephone) +
+                        "</a>"
+                    : "",
+                ) +
+                ligne("Site internet", site) +
+                "</dl></div>" +
+                (o.description ? "<p>" + esc(o.description) + "</p>" : "") +
+                (o.statut_revendication !== "revendiquee"
+                  ? '<p class="note">Fiche non revendiquée : informations issues de sources publiques, à vérifier auprès de la paroisse.</p>'
+                  : "") +
+                '<p class="note">Fiche simplifiée pendant le changement d\'hébergement ; la fiche complète revient dans quelques jours.</p>';
+            })
+            .catch(introuvable);
+        }
+      })();
+    </script>
+  </body>
+</html>
